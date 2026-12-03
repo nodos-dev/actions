@@ -66,7 +66,11 @@ RECURSE_ARGS=()
 if [ "$SUBMODULES" = "recursive" ]; then RECURSE_ARGS=(--recursive); fi
 
 # ---- 1) Long-path support (no-op off Windows) -------------------------------
-git config --global core.longpaths true
+# Set for this script's git processes and their submodule subprocesses instead of
+# in the global config, which concurrent jobs of the same user would race on.
+config_index=${GIT_CONFIG_COUNT:-0}
+export "GIT_CONFIG_KEY_${config_index}=core.longpaths" "GIT_CONFIG_VALUE_${config_index}=true"
+export GIT_CONFIG_COUNT=$((config_index + 1))
 
 echo "==> Checking out ${REPO}@${REF} into '${DEST}'"
 
