@@ -94,11 +94,9 @@ jobs:
       - name: Setup Environment Variables
         run: |
           if [ "${{ matrix.runner[0] }}" == "Linux" ]; then
-            echo "SYSTEM_NOSMAN_PATH=~/Tools/nodos/nodos" >> $GITHUB_ENV
             echo "NOSMAN_EXECUTABLE_NAME=nodos" >> $GITHUB_ENV
             echo "TAG_NAME_PREFIX=build.${SAFE_REF}-linux" >> $GITHUB_ENV
           else
-            echo "SYSTEM_NOSMAN_PATH=C:/Tools/nodos.exe" >> $GITHUB_ENV
             echo "NOSMAN_EXECUTABLE_NAME=nodos.exe" >> $GITHUB_ENV
             echo "TAG_NAME_PREFIX=build.${SAFE_REF}-windows" >> $GITHUB_ENV
           fi
@@ -120,6 +118,9 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path -Path ./samples-${{ env.SAFE_REF }})) { New-Item -Path ./samples-${{ env.SAFE_REF }} -ItemType Directory -Force }
+
+      - name: Install Nosman
+        uses: nodos-dev/actions/install-nosman@main
 
       - name: Setup Nodos Workspace (Latest)
         if: ${{ inputs.nodos_sdk_version == '' }}

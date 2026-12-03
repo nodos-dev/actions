@@ -1,0 +1,34 @@
+name: 'Install nosman'
+description: >-
+  Downloads the current nosman release from the Nodos Store into this job's
+  RUNNER_TEMP and sets SYSTEM_NOSMAN_PATH to it. Each job gets its own copy,
+  so concurrent jobs on one machine never write the same file.
+
+outputs:
+  path:
+    description: 'Absolute path of the downloaded nosman executable.'
+    value: ${{ steps.install.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $arch = switch ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture) {
+          'X64'   { 'x86_64' }
+          'Arm64' { 'aarch64' }
+          default { throw "Unsupported architecture for nosman: $_" }
+        }
+        $os = if ($IsWindows) { 'windows' } elseif ($IsMacOS) { 'macos' } else { 'linux' }
+        $name = if ($IsWindows) { 'nodos.exe' } else { 'nodos' }
+        $dir = Join-Path $env:RUNNER_TEMP 'nosman'
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        $path = Join-Path $dir $name
+        Invoke-WebRequest -Uri "https://store.nodos.dev/download/$arch-$os" -OutFile $path
+        if (-not $IsWindows) { chmod +x $path }
+        & $path --version
+        if ($LASTEXITCODE -ne 0) { throw "nosman --version failed with exit code $LASTEXITCODE" }
+        "SYSTEM_NOSMAN_PATH=$path" >> $env:GITHUB_ENV
+        "path=$path" >> $env:GITHUB_OUTPUT

@@ -168,27 +168,8 @@ jobs:
         run: |
           if (-not (Test-Path -Path ./plugins-${{ env.SAFE_REF }})) { New-Item -Path ./plugins-${{ env.SAFE_REF }} -ItemType Directory -Force }
 
-      - name: Ensure Nosman
-        run: |
-          $ErrorActionPreference = 'Stop'
-          # nosman is published to crates.io; install from there so every
-          # platform (incl. macOS) gets a native binary without per-OS assets.
-          cargo install nosman
-          if ($LASTEXITCODE -ne 0) { throw "cargo install nosman failed with exit code $LASTEXITCODE" }
-
-          $binName = if ($IsWindows) { "nosman.exe" } else { "nosman" }
-          $cargoBin =
-            if ($env:CARGO_INSTALL_ROOT) { Join-Path $env:CARGO_INSTALL_ROOT "bin" }
-            elseif ($env:CARGO_HOME) { Join-Path $env:CARGO_HOME "bin" }
-            else { Join-Path $HOME ".cargo/bin" }
-          $nosmanPath = Join-Path $cargoBin $binName
-          if (-not (Test-Path -Path $nosmanPath)) { throw "nosman not found at $nosmanPath after cargo install" }
-
-          "SYSTEM_NOSMAN_PATH=$nosmanPath" >> $env:GITHUB_ENV
-          Write-Host "Using nosman at $nosmanPath"
-          & $nosmanPath --version
-        shell: pwsh
-        working-directory: plugins-${{ env.SAFE_REF }}
+      - name: Install Nosman
+        uses: nodos-dev/actions/install-nosman@main
 
       - name: Setup Nodos Workspace
         run: |
