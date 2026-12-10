@@ -360,7 +360,7 @@ jobs:
           } else {
             sentry-cli login --auth-token="${{ secrets.SENTRY_TOKEN }}"
             Get-ChildItem -Path . -Recurse -Filter "*.pdb" | ForEach-Object {
-              sentry-cli debug-files upload -o mediaz-teknoloji -p nodos $_.FullName
+              sentry-cli debug-files upload -o 0density -p nodos $_.FullName
             }
           }
         working-directory: plugins-${{ env.SAFE_REF }}/
