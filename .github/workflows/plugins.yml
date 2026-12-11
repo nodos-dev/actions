@@ -354,11 +354,12 @@ jobs:
       - name: Upload PDBs
         if: ${{ inputs.publish_mode != 'None' && inputs.upload_pdbs && matrix.runner[0] == 'Windows'}}
         shell: pwsh
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_TOKEN }}
         run: |
-          if ([string]::IsNullOrEmpty("${{ secrets.SENTRY_TOKEN }}")) {
+          if ([string]::IsNullOrEmpty($env:SENTRY_AUTH_TOKEN)) {
             echo "SENTRY_TOKEN is not provided. Skipping PDB upload."
           } else {
-            sentry-cli login --auth-token="${{ secrets.SENTRY_TOKEN }}"
             Get-ChildItem -Path . -Recurse -Filter "*.pdb" | ForEach-Object {
               sentry-cli debug-files upload -o 0density -p nodos $_.FullName
             }
